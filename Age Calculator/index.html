@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Age Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #eef2fb;
+    --surface: #f4f7fe;
+    --card: #ffffff;
+    --border: rgba(59,130,246,0.13);
+    --accent: #2563eb;
+    --accent2: #60a5fa;
+    --text: #0f172a;
+    --muted: #94a3b8;
+    --glow: rgba(59,130,246,0.15);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: -15%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 800px;
+    height: 500px;
+    background: radial-gradient(ellipse, rgba(59,130,246,0.1) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 520px;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 2rem;
+    animation: fadeDown 0.6s ease both;
+  }
+
+  .header .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 500;
+    margin-bottom: 0.8rem;
+    background: rgba(37,99,235,0.07);
+    padding: 0.3rem 0.9rem;
+    border-radius: 99px;
+    border: 1px solid rgba(37,99,235,0.15);
+  }
+
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 6vw, 3rem);
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  .header h1 span {
+    background: linear-gradient(120deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .header p {
+    margin-top: 0.6rem;
+    color: var(--muted);
+    font-size: 0.88rem;
+    font-weight: 300;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 2.2rem 2rem;
+    box-shadow: 0 4px 6px rgba(59,130,246,0.04), 0 20px 60px rgba(59,130,246,0.08);
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+
+  .label {
+    font-size: 0.68rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1rem;
+    font-weight: 500;
+  }
+
+  .inputs-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.4fr;
+    gap: 0.8rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .input-group span {
+    font-size: 0.67rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .input-group input {
+    width: 100%;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 0.85rem 1rem;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--text);
+    text-align: center;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    -moz-appearance: textfield;
+  }
+
+  .input-group input::-webkit-inner-spin-button,
+  .input-group input::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+  .input-group input::placeholder {
+    color: var(--muted);
+    font-size: 0.95rem;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+  }
+
+  .input-group input:focus {
+    border-color: var(--accent);
+    background: #fff;
+    box-shadow: 0 0 0 3px var(--glow);
+  }
+
+  .input-group input.error {
+    border-color: #ef4444;
+    box-shadow: 0 0 0 3px rgba(239,68,68,0.12);
+  }
+
+  .btn {
+    width: 100%;
+    padding: 1rem;
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    border: none;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #fff;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 15px rgba(37,99,235,0.35);
+  }
+
+  .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(37,99,235,0.45);
+  }
+
+  .btn:active { transform: translateY(0); }
+
+  .error-msg {
+    color: #ef4444;
+    font-size: 0.78rem;
+    margin-top: 0.8rem;
+    text-align: center;
+    min-height: 1em;
+  }
+
+  .result {
+    margin-top: 1.8rem;
+    border-top: 1px solid var(--border);
+    padding-top: 1.8rem;
+    display: none;
+  }
+
+  .result.show {
+    display: block;
+    animation: fadeUp 0.45s ease both;
+  }
+
+  .result-label {
+    font-size: 0.67rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: center;
+    margin-bottom: 1.3rem;
+  }
+
+  .result-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.85rem;
+  }
+
+  .result-item {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 1.4rem 0.5rem 1.1rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+  }
+
+  .result-item::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 0 0 16px 16px;
+  }
+
+  .result-item:hover {
+    transform: translateY(-3px);
+    border-color: rgba(37,99,235,0.3);
+    box-shadow: 0 8px 24px rgba(37,99,235,0.1);
+  }
+
+  .result-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+    font-weight: 900;
+    line-height: 1;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    display: block;
+    margin-bottom: 0.4rem;
+    animation: countUp 0.4s ease both;
+  }
+
+  .result-item:nth-child(2) .result-num { animation-delay: 0.07s; }
+  .result-item:nth-child(3) .result-num { animation-delay: 0.14s; }
+
+  .result-unit {
+    font-size: 0.67rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .result-detail {
+    margin-top: 1.3rem;
+    text-align: center;
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  .result-detail strong { color: var(--accent); font-weight: 500; }
+
+  .birthday-banner {
+    margin-top: 1.1rem;
+    background: rgba(37,99,235,0.06);
+    border: 1px solid rgba(37,99,235,0.15);
+    border-radius: 12px;
+    padding: 0.85rem 1.2rem;
+    text-align: center;
+    font-size: 0.82rem;
+    color: var(--accent);
+  }
+
+  .reset-btn {
+    display: block;
+    margin: 1.4rem auto 0;
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: color 0.2s;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .reset-btn:hover { color: var(--accent); }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes countUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrapper">
+
+  <div class="header">
+    <div class="eyebrow">✦ Age Calculator</div>
+    <h1>How old are <span>you?</span></h1>
+    <p>Enter your date of birth to find your exact age</p>
+  </div>
+
+  <div class="card">
+    <div class="label">Date of Birth</div>
+
+    <div class="inputs-row">
+      <div class="input-group">
+        <span>Day</span>
+        <input type="number" id="day" placeholder="DD" min="1" max="31"/>
+      </div>
+      <div class="input-group">
+        <span>Month</span>
+        <input type="number" id="month" placeholder="MM" min="1" max="12"/>
+      </div>
+      <div class="input-group">
+        <span>Year</span>
+        <input type="number" id="year" placeholder="YYYY" min="1900" max="2099"/>
+      </div>
+    </div>
+
+    <button class="btn" onclick="calculate()">Calculate My Age</button>
+    <div class="error-msg" id="errMsg"></div>
+
+    <div class="result" id="result">
+      <div class="result-label">Your exact age</div>
+      <div class="result-grid">
+        <div class="result-item">
+          <span class="result-num" id="resYears">0</span>
+          <span class="result-unit">Years</span>
+        </div>
+        <div class="result-item">
+          <span class="result-num" id="resMonths">0</span>
+          <span class="result-unit">Months</span>
+        </div>
+        <div class="result-item">
+          <span class="result-num" id="resDays">0</span>
+          <span class="result-unit">Days</span>
+        </div>
+      </div>
+
+      <div class="result-detail" id="resDetail"></div>
+      <div class="birthday-banner" id="birthdayBanner"></div>
+      <button class="reset-btn" onclick="reset()">Clear & Reset</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function calculate() {
+    const dayVal   = parseInt(document.getElementById('day').value);
+    const monthVal = parseInt(document.getElementById('month').value);
+    const yearVal  = parseInt(document.getElementById('year').value);
+    const errEl    = document.getElementById('errMsg');
+    const inputs   = ['day','month','year'].map(id => document.getElementById(id));
+
+    inputs.forEach(i => i.classList.remove('error'));
+    errEl.textContent = '';
+
+    if (!dayVal || !monthVal || !yearVal) {
+      errEl.textContent = 'Please fill in all three fields.';
+      if (!dayVal)   document.getElementById('day').classList.add('error');
+      if (!monthVal) document.getElementById('month').classList.add('error');
+      if (!yearVal)  document.getElementById('year').classList.add('error');
+      return;
+    }
+
+    if (monthVal < 1 || monthVal > 12) {
+      errEl.textContent = 'Month must be between 1 and 12.';
+      document.getElementById('month').classList.add('error');
+      return;
+    }
+
+    if (dayVal < 1 || dayVal > 31) {
+      errEl.textContent = 'Day must be between 1 and 31.';
+      document.getElementById('day').classList.add('error');
+      return;
+    }
+
+    const birthDate = new Date(yearVal, monthVal - 1, dayVal);
+    if (
+      birthDate.getFullYear() !== yearVal ||
+      birthDate.getMonth()    !== monthVal - 1 ||
+      birthDate.getDate()     !== dayVal
+    ) {
+      errEl.textContent = 'Invalid date. Please check day and month.';
+      inputs.forEach(i => i.classList.add('error'));
+      return;
+    }
+
+    const today = new Date();
+    today.setHours(0,0,0,0);
+
+    if (birthDate > today) {
+      errEl.textContent = 'Date of birth cannot be in the future.';
+      inputs.forEach(i => i.classList.add('error'));
+      return;
+    }
+
+    let years  = today.getFullYear() - birthDate.getFullYear();
+    let months = today.getMonth()    - birthDate.getMonth();
+    let days   = today.getDate()     - birthDate.getDate();
+
+    if (days < 0) {
+      months--;
+      days += new Date(today.getFullYear(), today.getMonth(), 0).getDate();
+    }
+    if (months < 0) { years--; months += 12; }
+
+    const totalDays = Math.floor((today - birthDate) / 86400000);
+
+    let nextBirthday = new Date(today.getFullYear(), monthVal - 1, dayVal);
+    if (nextBirthday <= today) nextBirthday.setFullYear(today.getFullYear() + 1);
+    const daysUntil = Math.ceil((nextBirthday - today) / 86400000);
+
+    document.getElementById('resYears').textContent  = years;
+    document.getElementById('resMonths').textContent = months;
+    document.getElementById('resDays').textContent   = days;
+
+    const weekdays = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+    document.getElementById('resDetail').innerHTML =
+      `You were born on a <strong>${weekdays[birthDate.getDay()]}</strong> — you have lived <strong>${totalDays.toLocaleString()}</strong> days.`;
+
+    document.getElementById('birthdayBanner').textContent =
+      daysUntil === 0
+        ? '🎂 Today is your birthday! Happy Birthday!'
+        : `🎂 Your next birthday is in ${daysUntil} day${daysUntil === 1 ? '' : 's'}`;
+
+    const resultEl = document.getElementById('result');
+    resultEl.classList.remove('show');
+    void resultEl.offsetWidth;
+    resultEl.classList.add('show');
+  }
+
+  function reset() {
+    ['day','month','year'].forEach(id => {
+      const el = document.getElementById(id);
+      el.value = '';
+      el.classList.remove('error');
+    });
+    document.getElementById('errMsg').textContent = '';
+    document.getElementById('result').classList.remove('show');
+  }
+
+  document.addEventListener('keydown', e => { if (e.key === 'Enter') calculate(); });
+</script>
+</body>
+</html>
